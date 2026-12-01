@@ -24,7 +24,7 @@ GitHub Actions → 현재 Mac의 배포 Runner → 전용 MariaDB 테스트 → 
 | `runner.env` | JDK 17, Docker socket/context, Gradle truststore 설정 |
 | `trust/cacerts.jks` | 현 Mac의 사내 CA용 Gradle truststore |
 | `docker-config/` | 키체인 오류를 피하기 위한 공개 이미지용 설정·CLI plugin 경로 |
-| `runner/` | 공식 GitHub Actions Runner 및 독립적인 `_work` checkout |
+| `runner-location.txt` | Runner 실행 폴더 경로 (`/Users/jiw1018/.local/share/chs-actions-runner`) |
 | `state/` | 배포 잠금, 활성/이전 Compose, release.json |
 | `tools/` | 공식 GitHub CLI 등 최초 구성 도구 |
 
@@ -35,7 +35,7 @@ DB 비밀번호와 runner.env는 GitHub secrets에 업로드하지 않는다. ch
 ## 최초 Runner 등록
 
 1. GitHub 저장소 → Settings → Actions → Runners → New self-hosted runner.
-2. macOS / ARM64를 선택한다. 이미 검증해 내려받은 `runner/`에서 해당 화면의 등록 토큰으로 설정한다. 등록 토큰은 채팅/소스에 저장하지 않는다.
+2. macOS / ARM64를 선택한다. 이미 검증해 내려받은 `/Users/jiw1018/.local/share/chs-actions-runner`에서 해당 화면의 등록 토큰으로 설정한다. 등록 토큰은 채팅/소스에 저장하지 않는다.
 3. 이름은 `chs-channel-poc-mac`, 추가 라벨은 **`chs-channel-deploy`**, work 폴더는 `_work`로 등록한다. `self-hosted`, `macOS`, `ARM64` 기본 라벨을 유지한다.
 4. 이 Mac의 TLS 환경은 `NODE_EXTRA_CA_CERTS=/opt/homebrew/etc/ca-certificates/cert.pem`을 Runner 시작 환경에도 적용한다.
 5. `./svc.sh install`, `./svc.sh start`, `./svc.sh status`로 로그인 사용자 서비스로 등록한다. 서비스 설치가 막히면 먼저 `./run.sh`로 동작을 확인한다.
@@ -54,6 +54,13 @@ Mac이 잠자기/종료 상태이거나 OrbStack이 꺼져 있으면 배포되�
 동시 배포는 Actions concurrency와 호스트 파일 잠금으로 직렬화한다. 빌드 전후에 main SHA를 재확인하여 뒤처진 실행을 건너뛴다. 마지막 SHA 확인 직후 새 main 변경이 도착하면 진행 중인 배포를 완료한 뒤 후속 실행이 최신 버전을 배포한다.
 
 단일 WAS 컨테이너 교체 방식이라 짧은 중단이 생길 수 있다. 무중단 배포는 향후 프록시/이중 WAS 구성이 필요하다. 롤백은 이미지·Compose를 복구하며 **DB 스키마·데이터는 되돌리지 않는다**. DB 변경은 이전 버전과 호환되는 마이그레이션으로 별도 관리해야 한다. 디스크 공간 확보를 위해 이미지를 정리할 때 활성/이전 이미지 ID를 지우지 않는다.
+
+## 로컬 검증 결과 (2026-12-01)
+
+- 임시 MariaDB로 애플리케이션 테스트 16개 통과. 매 실행 새 DB에 대해 테스트를 재실행하도록 Gradle의 test up-to-date 재사용을 해제했다.
+- 배포/복구 단위 테스트 3개 및 actionlint 검증 통과.
+- 실제 WAS 이미지 교체 및 HTTP/DB 조회 확인. 상태 검사를 의도적으로 실패시킨 실제 배포에서 이전 이미지로 복구되고 배포 명령은 실패로 종료되는 것까지 확인했다.
+- 이 Mac은 Documents 상위 디렉터리 열거가 지연되어 Runner 실행 폴더를 홈 아래 `.local/share/chs-actions-runner`로 분리했다. 배포 상태와 비밀정보는 기존 배포 루트에 유지한다.
 
 ## 수동 복구
 

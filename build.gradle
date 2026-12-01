@@ -29,6 +29,8 @@ dependencies {
 }
 
 tasks.named('test') {
+    // Each CI execution provisions a new database; never reuse a previous DB test result.
+    outputs.upToDateWhen { false }
     useJUnitPlatform()
 }
 
