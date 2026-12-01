@@ -24,7 +24,7 @@ fi
 python3 - <<'PY'
 from pathlib import Path
 import os,json
-config=json.loads(Path('.runner').read_text())
+config=json.loads(Path('.runner').read_text(encoding='utf-8-sig'))
 if config.get('gitHubUrl','').rstrip('/') != 'https://github.com/zx10185252/CHSBackPOCV1':
     raise SystemExit('Existing Runner belongs to a different repository; stopping.')
 p=Path('.env')
