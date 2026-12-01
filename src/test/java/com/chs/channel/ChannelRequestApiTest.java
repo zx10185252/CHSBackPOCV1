@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,7 +18,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:sqlite::memory:")
+@SpringBootTest
+@ActiveProfiles("test")
 @AutoConfigureMockMvc
 class ChannelRequestApiTest {
     private static final String PATH = "/api/v1/channel-requests";
@@ -26,7 +28,7 @@ class ChannelRequestApiTest {
     MockMvc mvc;
 
     @Test
-    void createsAndReadsRequestThroughSqlite() throws Exception {
+    void createsAndReadsRequestThroughMariaDb() throws Exception {
         String location = mvc.perform(post(PATH)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

@@ -1,16 +1,20 @@
 spring:
+  config:
+    # Local Compose credentials; environment variables override this untracked file.
+    import: optional:file:.env.mariadb[.properties]
   application:
     name: CHSBackPOCV1
   datasource:
-    driver-class-name: org.sqlite.JDBC
-    url: "jdbc:sqlite:${SQLITE_DB_PATH:./chsback-poc.sqlite3}"
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: "${MARIADB_JDBC_URL:jdbc:mariadb://127.0.0.1:3306/${MARIADB_DATABASE:chs_poc}}"
+    username: ${MARIADB_USER:chs_app}
+    password: ${MARIADB_PASSWORD}
     hikari:
-      # Serialize local DB access so POC writes do not contend for SQLite's writer lock.
-      maximum-pool-size: 1
+      maximum-pool-size: 5
   sql:
     init:
       mode: always
-      schema-locations: classpath:db/sqlite/schema.sql
+      schema-locations: classpath:db/mariadb/schema.sql
   mvc:
     problemdetails:
       enabled: true
@@ -18,6 +22,16 @@ spring:
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
+
+onboarding:
+  poc:
+    # Temporary routing clock. Replace minute parity with login-session customer state.
+    zone: ${ONBOARDING_POC_ZONE:Asia/Seoul}
+
+channel:
+  poc:
+    # All local callers share this test customer until login sessions are implemented.
+    customer-id: ${POC_CUSTOMER_ID:POC-CUSTOMER-001}
 
 core:
   http:

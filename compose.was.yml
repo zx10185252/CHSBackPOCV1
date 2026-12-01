@@ -1,0 +1,41 @@
+name: chs-poc-was
+services:
+  channel-was:
+    image: ${CHS_IMAGE:-chs-channel-backend:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${CHS_BIND_ADDRESS:-127.0.0.1}:${CHS_HTTP_PORT:-8080}:8080"
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: "8080"
+      MARIADB_JDBC_URL: ${MARIADB_JDBC_URL:?Set JDBC URL in .env.was}
+      MARIADB_USER: ${MARIADB_USER:?Set channel DB user in .env.was}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Set channel DB password in .env.was}
+      CORE_BASE_URL: ${CORE_BASE_URL:-http://host.docker.internal:8091}
+      CORE_CONNECT_TIMEOUT_MS: ${CORE_CONNECT_TIMEOUT_MS:-1000}
+      CORE_READ_TIMEOUT_MS: ${CORE_READ_TIMEOUT_MS:-2000}
+      POC_CUSTOMER_ID: ${POC_CUSTOMER_ID:-POC-CUSTOMER-001}
+      ONBOARDING_POC_ZONE: ${ONBOARDING_POC_ZONE:-Asia/Seoul}
+    networks:
+      - backend
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,uid=10001,gid=10001
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  backend:
+    external: true
+    name: ${CHS_DOCKER_NETWORK:?Set the network containing chs-mariadb in .env.was}

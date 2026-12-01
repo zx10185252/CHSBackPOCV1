@@ -2,3 +2,12 @@
 build/
 *.sqlite3
 *.sqlite3-*
+.env.mariadb
+.env.eims
+
+# WAS container runtime credentials
+.env.was
+
+# Python script caches
+__pycache__/
+*.pyc

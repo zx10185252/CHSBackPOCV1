@@ -1,0 +1,91 @@
+name: Channel WAS CI and Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Do not cancel a running container replacement. A newer pending run can replace an older pending run.
+concurrency:
+  group: channel-was-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: PR verification
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test against disposable MariaDB and build JAR
+        run: python3 scripts/ci-test.py ./gradlew --no-daemon test bootJar
+      - name: Deployment script tests
+        run: python3 -m unittest discover -s scripts/tests -v
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pr-test-results
+          path: build/reports/tests/test/
+          retention-days: 7
+
+  deploy:
+    name: Test, build and deploy on POC host
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, macOS, ARM64, chs-channel-deploy]
+    timeout-minutes: 30
+    env:
+      CHS_DEPLOY_HOME: ${{ vars.CHS_DEPLOY_HOME }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Skip superseded commit
+        id: latest
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const { data } = await github.rest.git.getRef({ ...context.repo, ref: 'heads/main' });
+            core.setOutput('current', String(data.object.sha === context.sha));
+      - name: Deployment script tests
+        if: steps.latest.outputs.current == 'true'
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Verify and build immutable Docker image
+        if: steps.latest.outputs.current == 'true'
+        run: bash scripts/pipeline.sh build
+      - name: Recheck main after build
+        id: ready
+        if: steps.latest.outputs.current == 'true'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const { data } = await github.rest.git.getRef({ ...context.repo, ref: 'heads/main' });
+            core.setOutput('current', String(data.object.sha === context.sha));
+      - name: Replace WAS and check HTTP and database
+        if: steps.ready.outputs.current == 'true'
+        run: bash scripts/pipeline.sh deploy
+      - name: Deployment summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          REVISION: ${{ github.sha }}
+          CURRENT: ${{ steps.ready.outputs.current }}
+        run: |
+          {
+            echo '### Channel WAS deployment'
+            echo "Status: $JOB_STATUS"
+            echo "Commit: $REVISION"
+            echo "Current main at pre-deploy check: $CURRENT"
+            echo 'Local runtime state: CHS_DEPLOY_HOME/state/release.json'
+          } >> "$GITHUB_STEP_SUMMARY"

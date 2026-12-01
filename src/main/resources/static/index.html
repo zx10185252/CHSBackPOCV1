@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>채널 백엔드 · API Console</title>
+  <link rel="stylesheet" href="/api-console/console.css">
+  <script type="module" src="/api-console/console.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">C<span>채널 백엔드 <small>API CONSOLE</small></span></a><div class="toplinks"><span class="local">LOCAL POC</span><a href="/api-console/openapi.json" target="_blank" rel="noopener">OpenAPI JSON ↗</a></div></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">DEVELOPER WORKSPACE</p><h1>API를 바로 확인하세요.</h1><p>예시 입력으로 호출하고, 서버의 실제 응답을 확인합니다.</p></div><div class="host"><span>현재 서버</span><code id="origin"></code></div></section>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="API 목록"><div class="list-title"><h2>Endpoints</h2><span id="count">—</span></div><label class="sr-only" for="search">API 검색</label><input id="search" type="search" placeholder="이름 또는 경로 검색" autocomplete="off"><nav id="operations" aria-label="API 선택"></nav></aside>
+      <section class="detail" id="detail" aria-label="선택한 API">
+        <div id="loading" role="status">API 명세를 불러오는 중입니다…</div>
+        <div id="operation" hidden>
+          <div class="operation-heading"><span id="method" class="method"></span><code id="path"></code></div>
+          <h2 id="summary"></h2><p id="description" class="description"></p>
+          <div class="notice" id="write-notice" hidden>이 API를 실행하면 현재 연결된 DB에 테스트 데이터가 저장됩니다.</div>
+          <form id="request-form">
+            <div class="section-title"><h3>Request <span>입력</span></h3><button type="button" id="reset" class="text-button">예시로 초기화</button></div>
+            <div id="parameters"></div>
+            <div id="body-section" hidden><label class="field-label" for="body">Request body <span>application/json</span></label><textarea id="body" rows="7" spellcheck="false" aria-describedby="body-help"></textarea><p id="body-help" class="help">JSON 값을 수정할 수 있습니다. 필드 조건은 아래 계약에서 확인하세요.</p></div>
+            <p id="no-input" class="empty-input">입력이 필요하지 않은 API입니다.</p>
+            <details class="contract"><summary>입력·응답 계약 보기</summary><pre id="contract"></pre></details>
+            <div class="actions"><button id="send" type="submit" class="primary">API 실행 <span>→</span></button><button id="copy" type="button" class="secondary">cURL 복사</button><span id="feedback" role="status"></span></div>
+          </form>
+          <section class="response" aria-label="API 응답"><div class="section-title"><h3>Response <span>출력</span></h3><div id="response-meta" aria-live="polite"><span class="idle">대기 중</span></div></div><pre id="output" tabindex="0">API를 실행하면 이곳에 응답이 표시됩니다.</pre><details><summary>응답 헤더</summary><pre id="headers">—</pre></details></section>
+        </div>
+      </section>
+    </div>
+    <footer>OpenAPI 명세를 기준으로 목록과 입력 예시를 구성합니다. 호출은 이 서버에서만 실행됩니다. <span>CHS · 0.1</span></footer>
+  </main>
+</body>
+</html>

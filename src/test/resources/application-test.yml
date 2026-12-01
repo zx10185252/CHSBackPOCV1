@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    # Deliberately no application-DB fallback: tests must use a dedicated database.
+    url: ${TEST_DB_URL}
+    username: ${TEST_DB_USER}
+    password: ${TEST_DB_PASSWORD}

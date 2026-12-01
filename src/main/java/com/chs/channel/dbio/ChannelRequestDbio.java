@@ -23,7 +23,7 @@ public class ChannelRequestDbio {
                 .param("id", row.id().toString())
                 .param("subject", row.subject())
                 .param("status", row.status())
-                // SQLite stores the UTC timestamp as ISO-8601 text.
+                // Preserve the API's UTC Instant without depending on the DB session time zone.
                 .param("createdAt", row.createdAt().toString())
                 .update();
     }

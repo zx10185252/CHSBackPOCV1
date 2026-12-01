@@ -1,0 +1,7 @@
+# Runtime-only image: send only the packaged application, never .env/DB files.
+**
+!Dockerfile
+!build/
+!build/libs/
+!build/libs/*.jar
+build/libs/*-plain.jar

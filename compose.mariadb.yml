@@ -1,0 +1,31 @@
+name: chs-poc-db
+
+services:
+  mariadb:
+    image: mariadb:11.8
+    container_name: chs-mariadb
+    restart: unless-stopped
+    ports:
+      # Shared POC DB: allow other Macs on the reachable internal network.
+      - "0.0.0.0:3306:3306"
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?Set MARIADB_DATABASE in .env.mariadb}
+      MARIADB_USER: ${MARIADB_USER:?Set MARIADB_USER in .env.mariadb}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Set MARIADB_PASSWORD in .env.mariadb}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD in .env.mariadb}
+      MARIADB_ROOT_HOST: localhost
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mariadb-data:
+    name: chs-mariadb-data
