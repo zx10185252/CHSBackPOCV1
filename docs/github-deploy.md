@@ -34,6 +34,16 @@ DB 비밀번호와 runner.env는 GitHub secrets에 업로드하지 않는다. ch
 
 ## 최초 Runner 등록
 
+현재 Mac에는 CLI 인증과 공식 Runner 파일을 준비했다. Codex 도구 실행 환경은 `getdomainname()` 시스템 조회가 EPERM으로 차단되어 Runner 등록이 실패한다. 최초 등록/서비스 시작은 Mac의 일반 Terminal에서 다음 명령을 실행한다. 새 브라우저 로그인이나 토큰 복사는 필요 없다.
+
+```sh
+bash /Users/jiw1018/GitHub/CHSBackPOCV1/scripts/register-runner-macos.sh
+```
+
+이 스크립트는 이미 인증한 GitHub CLI로 일회성 Runner 토큰을 발급받아 등록하고 로그인 사용자 서비스를 설치한다. 등록 후 실제 Idle/배포 성공은 별도로 확인한다.
+
+다른 장비에서 수동 구성할 경우:
+
 1. GitHub 저장소 → Settings → Actions → Runners → New self-hosted runner.
 2. macOS / ARM64를 선택한다. 이미 검증해 내려받은 `/Users/jiw1018/.local/share/chs-actions-runner`에서 해당 화면의 등록 토큰으로 설정한다. 등록 토큰은 채팅/소스에 저장하지 않는다.
 3. 이름은 `chs-channel-poc-mac`, 추가 라벨은 **`chs-channel-deploy`**, work 폴더는 `_work`로 등록한다. `self-hosted`, `macOS`, `ARM64` 기본 라벨을 유지한다.
